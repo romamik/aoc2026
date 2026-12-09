@@ -60,6 +60,9 @@ fn parse_input<'a>(lines: impl Iterator<Item = &'a str>) -> Input {
     let mut data = Vec::new();
     let mut trees = Vec::new();
     for line in lines {
+        if line.is_empty() {
+            continue;
+        }
         if height == 0 {
             width = line.len() as i32
         } else {

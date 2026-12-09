@@ -65,12 +65,12 @@ fn solve_pt2(distance_map: &HashMap<(u8, u8), usize>, waypoints: &[u8], program:
 fn main() {
     let waypoints = b"roygbv";
     let distance_map = build_distance_map(waypoints);
-
+    let input = include_str!("input.txt").trim().as_bytes();
     assert_eq!(16, solve_pt1(&distance_map, b"obbvb"));
     assert_eq!(11, solve_pt1(&distance_map, b"roygbv"));
     assert_eq!(30, solve_pt1(&distance_map, b"vbgyor"));
     assert_eq!(35, solve_pt1(&distance_map, b"vvvvvv"));
-    println!("{}", solve_pt1(&distance_map, include_bytes!("input.txt")));
+    println!("{}", solve_pt1(&distance_map, input));
 
     assert_eq!(33, solve_pt2(&distance_map, waypoints, b"vrvbvg"));
     assert_eq!(55, solve_pt2(&distance_map, waypoints, b"groovyyoyo"));
@@ -78,8 +78,5 @@ fn main() {
         103,
         solve_pt2(&distance_map, waypoints, b"roygbvroygbvroygbv")
     );
-    println!(
-        "{}",
-        solve_pt2(&distance_map, waypoints, include_bytes!("input.txt"))
-    );
+    println!("{}", solve_pt2(&distance_map, waypoints, input));
 }
