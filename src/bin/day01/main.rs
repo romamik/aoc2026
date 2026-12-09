@@ -1,27 +1,22 @@
 use std::collections::HashMap;
 
-fn find_3_most_and_least_common(list: &[i32]) -> [Vec<i32>; 2] {
+fn solve(input: &str) -> (i32, i32) {
     let mut freq: HashMap<_, usize> = HashMap::new();
-    for &val in list {
+    for line in input.lines() {
+        if line.is_empty() {
+            continue;
+        }
+        let val = line.parse::<i32>().unwrap();
         *freq.entry(val).or_default() += 1;
     }
-    let mut pairs = freq.iter().collect::<Vec<_>>();
-    pairs.sort_by_key(|&(_, &count)| count);
 
-    [
-        pairs.iter().rev().take(3).map(|&(&val, _)| val).collect(),
-        pairs.iter().take(3).map(|&(&val, _)| val).collect(),
-    ]
-}
+    let mut pairs = freq.into_iter().collect::<Vec<_>>();
+    pairs.sort_by_key(|&(val, count)| (count, val));
 
-fn solve(input: &str) -> (i32, i32) {
-    let list = input
-        .split("\n")
-        .filter(|s| !s.is_empty())
-        .map(|line| line.trim().parse::<i32>().expect("parse failed"))
-        .collect::<Vec<_>>();
-    let [most, least] = find_3_most_and_least_common(&list);
-    (most.into_iter().product(), least.into_iter().product())
+    (
+        pairs.iter().rev().take(3).map(|(val, _)| val).product(),
+        pairs.iter().take(3).map(|(val, _)| val).product(),
+    )
 }
 
 fn main() {

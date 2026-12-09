@@ -133,13 +133,13 @@ fn solve_pt2(input: &Input) -> usize {
             let dy = y1 - y0;
 
             // bottom-left tree
-            let (x2, y2) = (x0 + dy, y0 - dx);
+            let (x2, y2) = (x0 - dy, y0 + dx);
             if !input.at(x2, y2) {
                 continue;
             }
 
             // bottom-right tree
-            let (x3, y3) = (x1 + dy, y1 - dx);
+            let (x3, y3) = (x1 - dy, y1 + dx);
             if !input.at(x3, y3) {
                 continue;
             }
