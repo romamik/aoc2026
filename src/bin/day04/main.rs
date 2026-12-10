@@ -17,6 +17,8 @@ Bruteforce approach would be to just take all possible pattern lengths and check
 To make such check we just go over all characters in the string that have the same position in pattern and verify that all characters are the same or ?
 One check is O(N) and max length of pattern is also N, so it is N^2. All the inputs are short, so it is fine.
 
+For part 2 the task is the same, but input is longer, still short enough for N^2 to be good enough though.
+
 */
 
 fn min_pat_len(s: &[u8]) -> usize {
@@ -50,8 +52,12 @@ fn solve_pt1(input: &str) -> usize {
         .lines()
         .map(|s| s.trim().as_bytes())
         .filter(|s| !s.is_empty())
-        .map(|s| min_pat_len(s))
+        .map(min_pat_len)
         .sum()
+}
+
+fn solve_pt2(input: &str) -> usize {
+    min_pat_len(input.lines().collect::<String>().as_bytes())
 }
 
 fn main() {
@@ -63,4 +69,7 @@ fn main() {
     assert_eq!(1, min_pat_len(b"???"));
     assert_eq!(16, solve_pt1(include_str!("test.txt")));
     dbg!(solve_pt1(include_str!("input.txt")));
+
+    assert_eq!(16, solve_pt2(include_str!("test_pt2.txt")));
+    dbg!(solve_pt2(include_str!("input.txt")));
 }
