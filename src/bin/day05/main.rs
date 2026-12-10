@@ -113,7 +113,7 @@ fn press_button(num: i32, button: Button) -> i32 {
 In part 1 we need to find all the numbers reachable from 0 with at most 3 button presses
 Just DFS.
  */
-fn solve_pt1(input: Vec<Button>) -> i32 {
+fn solve_pt1(input: &[Button]) -> i32 {
     let max_presses = 3;
     let mut visited = HashSet::from([(0, 0)]);
     let mut nums = HashSet::new();
@@ -121,7 +121,7 @@ fn solve_pt1(input: Vec<Button>) -> i32 {
     let mut queue = vec![(0, 0)];
     while let Some((num, presses)) = queue.pop() {
         let next_presses = presses + 1;
-        for button in &input {
+        for button in input {
             let next_num = press_button(num, *button);
             nums.insert(next_num);
             if visited.insert((next_num, next_presses)) && next_presses < max_presses {
@@ -132,8 +132,30 @@ fn solve_pt1(input: Vec<Button>) -> i32 {
     nums.into_iter().sum()
 }
 
+/*
+Part 2 is very similar to part 1 but there is not limit for button presses,
+and the number cannot be longer than 4 digits
+*/
+fn solve_pt2(input: &[Button]) -> i32 {
+    let mut visited = HashSet::from([0]);
+    let mut queue = vec![0];
+    while let Some(num) = queue.pop() {
+        for button in input {
+            let next_num = press_button(num, *button);
+            if next_num > 9999 {
+                continue;
+            }
+            if visited.insert(next_num) {
+                queue.push(next_num);
+            }
+        }
+    }
+    visited.into_iter().sum()
+}
+
 fn main() {
-    dbg!(solve_pt1(parse_input(include_str!("input.txt")).unwrap()));
+    dbg!(solve_pt1(&parse_input(include_str!("input.txt")).unwrap()));
+    dbg!(solve_pt2(&parse_input(include_str!("input.txt")).unwrap()));
 }
 
 #[cfg(test)]
@@ -143,8 +165,13 @@ mod test {
     const TEST_INPUT: &str = "[9] [*9] [/2] [1->9] [oct] [bksp]";
 
     #[test]
+    fn test_solve_pt2() {
+        assert_eq!(35332647, solve_pt2(&parse_input(TEST_INPUT).unwrap()));
+    }
+
+    #[test]
     fn test_solve_pt1() {
-        assert_eq!(4268, solve_pt1(parse_input(TEST_INPUT).unwrap()));
+        assert_eq!(4268, solve_pt1(&parse_input(TEST_INPUT).unwrap()));
     }
 
     #[test]
