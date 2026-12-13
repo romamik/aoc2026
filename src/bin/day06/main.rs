@@ -7,11 +7,21 @@ In part 1, we have to untangle the grid, and find the central light.
 
 In such a grid, corners have two connections, elements on the edge have three and all other have four.
 
+In part 2, we need to orient the untangled grid in the world and we have exact coordinates of three nodes.
+- The light with ID 1 goes at coordinates 47,30.
+- The light with ID 2 goes at coordinates 29,59.
+- The light with ID 3 goes at coordinates 56,35.
+
+We need to find world coordingates of light with id 2026
+
+We will use there grid coordingates and world coordinates above and use them to transform grid->world.
+
 */
 
 use std::collections::{HashMap, HashSet};
 
 use itertools::Itertools;
+use nalgebra::*;
 
 #[derive(Default, PartialEq, Debug)]
 struct Graph {
@@ -57,7 +67,7 @@ fn parse_input(input: &str) -> Graph {
     graph
 }
 
-fn solve_pt1(graph: &Graph) -> i32 {
+fn untangle_grid(graph: &Graph) -> Vec<Vec<i32>> {
     /*
        4--9--2
        |  |  |
@@ -128,6 +138,12 @@ fn solve_pt1(graph: &Graph) -> i32 {
         );
     }
 
+    lines
+}
+
+fn solve_pt1(graph: &Graph) -> i32 {
+    let lines = untangle_grid(graph);
+
     // find center
     assert_eq!(1, lines.len() % 2);
     let y = lines.len() / 2;
@@ -137,13 +153,109 @@ fn solve_pt1(graph: &Graph) -> i32 {
     lines[y][x]
 }
 
+fn solve_pt2(graph: &Graph, id: i32, known_coordinates: [(i32, i32); 3]) -> (i32, i32) {
+    let lines = untangle_grid(graph);
+
+    // world coordinates
+    let [(x0_w, y0_w), (x1_w, y1_w), (x2_w, y2_w)] = known_coordinates;
+
+    // grid coordinates
+    let (x0, y0, x1, y1, x2, y2, rx, ry) = {
+        let (mut x0, mut y0) = (0, 0);
+        let (mut x1, mut y1) = (0, 0);
+        let (mut x2, mut y2) = (0, 0);
+        let (mut rx, mut ry) = (0, 0);
+        for (y, line) in lines.iter().enumerate() {
+            for (x, &cur) in line.iter().enumerate() {
+                let (x, y) = (x as i32, y as i32);
+                if cur == 1 {
+                    (x0, y0) = (x, y)
+                }
+                if cur == 2 {
+                    (x1, y1) = (x, y)
+                }
+                if cur == 3 {
+                    (x2, y2) = (x, y)
+                }
+                if cur == id {
+                    (rx, ry) = (x, y)
+                }
+            }
+        }
+        (x0, y0, x1, y1, x2, y2, rx, ry)
+    };
+
+    /*
+    here we have points p0, p1, p2 for which we know coordinates in grid and in world
+    and point p for we know coordinates in grid and want to find them in the world
+
+    for this we use p0->p1 and p0->p2 as basis vector for intermediate coordinate space
+
+    matrix
+    (x1-x0, x2-x0, x0)
+    (y1-x0, y2-y0, y0)
+    (    0,     0, 1)
+    will translate from this intermediate space into respective space we need
+    inverse matrix will translate back
+
+    I'll use nalgebra crate as I do not remember how to inverse the matrix :-(
+     */
+
+    let into_grid = Matrix3::new(
+        (x1 - x0) as f64,
+        (x2 - x0) as f64,
+        x0 as f64,
+        (y1 - y0) as f64,
+        (y2 - y0) as f64,
+        y0 as f64,
+        0.0,
+        0.0,
+        1.0,
+    );
+    let from_grid = into_grid.try_inverse().unwrap();
+
+    let into_world = Matrix3::new(
+        (x1_w - x0_w) as f64,
+        (x2_w - x0_w) as f64,
+        x0_w as f64,
+        (y1_w - y0_w) as f64,
+        (y2_w - y0_w) as f64,
+        y0_w as f64,
+        0.0,
+        0.0,
+        1.0,
+    );
+
+    let p = Vector3::new(rx as f64, ry as f64, 1.0);
+    let p_w = into_world * from_grid * p;
+
+    (p_w.x as i32, p_w.y as i32)
+}
+
 fn main() {
     dbg!(solve_pt1(&parse_input(include_str!("input.txt"))));
+    dbg!(solve_pt2(
+        &parse_input(include_str!("input.txt")),
+        2026,
+        [(47, 30), (29, 59), (56, 35)]
+    ));
 }
 
 #[cfg(test)]
 mod test {
-    use crate::{Graph, parse_input, solve_pt1};
+    use super::*;
+
+    #[test]
+    fn test_solve_pt2() {
+        assert_eq!(
+            (12, 22),
+            solve_pt2(
+                &parse_input(include_str!("test.txt")),
+                7,
+                [(11, 20), (10, 22), (12, 20)]
+            )
+        );
+    }
 
     #[test]
     fn test_solve_pt1() {
