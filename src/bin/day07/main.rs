@@ -28,7 +28,68 @@ Now we have the list of all coordinates we can find
 
 I've implemented algorithm above but still not found X, in the known updated equations I've found for example this
 
+In the output I see many times things like
 
+WS is at (HPSR+(-137,24))
+
+WS is at (QVD+(-137,24))
+
+
+
+After some thinking I think these should not help. Yes we know that HPSR==QVD from it, but we clearly do not know both. If we find one of these the algorithm will find the other instantly by filling WS and then the other. I am not sure still. It can be something more complex.
+
+
+
+Also there things like
+
+WSBPJQ is at between (FKRD and CWJ)
+
+WSBPJQ is at between (FKRD and (12638,15045))
+
+
+
+From which we can know CWJ.
+
+
+
+I think I need to implement symbolic calculations and solve for X. It should help.
+
+
+
+In the example above we do not need to know WSBPJQ or FKRD to find CWJ.
+
+
+We have these equations
+
+WSBPJQ = (FKRD + CWJ) / 2
+WSBPJQ = (FKRD + (12638,15045)) / 2
+
+We can rewrite them as
+
+2*WSBPJQ = (FKRD + CWJ)
+2*WSBPJQ = (FKRD + (12638,15045))
+
+And then
+
+CWJ = 2*WSBPJQ - FKRD
+2*WSBPJQ = (FKRD + (12638,15045))
+
+And then
+
+CWJ = 2*WSBPJQ - FKRD
+WSBPJQ = (FKRD + (12638,15045)) /2
+
+Then we substitute WSBPJQ
+
+CWJ = 2*(FKRD + (12638,15045))/2 - FKRD
+
+And removed 0ed members
+
+CWJ = 12638,15045
+
+It seems that I can do it. I will need to write power of two for each part though...
+
+I am not doing it now yet, but it is the possible path.
 */
 use std::{
     collections::{HashMap, HashSet},
